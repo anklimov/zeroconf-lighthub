@@ -190,7 +190,15 @@ async function fetchAndShowSysInfo() {
   sysinfoData.textContent = '';
 
   try {
-    const resp = await fetch(endpoint, { method: 'GET' });
+    const login = document.getElementById('login').value;
+    const password = document.getElementById('password').value;
+    const resp = await fetch(endpoint, {
+      method: 'GET',
+      headers: { Authorization: 'Basic ' + btoa(login + ':' + password) },
+      cache: 'no-store',
+      redirect: 'error'
+    });
+    if (resp.status === 401) throw new Error('Проверьте логин и пароль контроллера (401).');
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const buf = await resp.arrayBuffer();
     const view = new DataView(buf);
